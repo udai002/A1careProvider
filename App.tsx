@@ -1,44 +1,51 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import React from 'react';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { NavigationContainer } from '@react-navigation/native';
+import LoginStack from './src/navigations/LoginStack';
+import { AppContextProvider, useAppContext } from './src/context/AppContext';
+import { COLORS } from './src/utils/COLORS';
+import MainStack from './src/navigations/MainStack';
+import { Provider } from 'react-redux';
+import store from './store';
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+const RootNavigation= ()=>{
+  const {staffDetails, isLoggedIn , appLoading} = useAppContext()
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
-
-  return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
-  );
+  if(appLoading){
+    return <View style={{flexDirection:"row" , justifyContent:"center",  alignItems:"center" , gap:4 , flex:1}}>
+      <ActivityIndicator color={COLORS.primary} size={24} />
+      <Text>Getting ready for you...</Text>
+    </View>
+  }
+  return <>
+      {isLoggedIn? 
+          staffDetails.isRegistered?<MainStack/>:<LoginStack intialRoute="Register"/>
+      :<LoginStack/>}
+  </>
 }
 
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
 
+function App() {
   return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
+      <SafeAreaProvider>
+        <NavigationContainer>
+          <Provider store={store}>
+          <AppContextProvider>
+          <View style={styles.container}>
+            <RootNavigation />
+          </View>
+          </AppContextProvider>
+          </Provider>
+        </NavigationContainer>
+      </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: 'white',
   },
 });
 
